@@ -61,12 +61,18 @@ export const extractIdAndAuthSource = (imsOrgId) => {
   return { orgId, authSource };
 };
 
+const IMS_ID_PATTERN = /^[A-Za-z0-9._-]+@[A-Za-z0-9._-]+$/;
+
 /**
  * Extracts the guid and authSource from the IMS ID.
  * @param {string} imsId - The IMS ID.
  * @return {{authSource: string, guid: string}} - The guid and authSource.
+ * @throws {Error} If imsId does not match the expected GUID@AuthSource format.
  */
 export const extractGuidAndAuthSource = (imsId) => {
+  if (typeof imsId !== 'string' || !IMS_ID_PATTERN.test(imsId)) {
+    throw new Error('Invalid IMS ID format: expected GUID@AuthSource');
+  }
   const [guid, authSource] = imsId.split('@');
   return { guid, authSource };
 };

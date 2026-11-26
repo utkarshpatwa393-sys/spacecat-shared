@@ -881,6 +881,29 @@ describe('ImsClient', () => {
         .to.be.rejectedWith('imsId param is required.');
     });
 
+    it('rejects imsId containing form parameter injection characters', async () => {
+      await expect(client.getImsAdminProfile('fakeGuid&client_id=malicious@AdobeOrg'))
+        .to.be.rejectedWith('Invalid IMS ID format: expected GUID@AuthSource');
+    });
+
+    it('encodes form body using URLSearchParams', async () => {
+      mockImsTokenResponse();
+      let capturedBody;
+      nock(`https://${DUMMY_HOST}`)
+        .post('/ims/admin_profile/v3', (body) => {
+          capturedBody = body;
+          return true;
+        })
+        .reply(200, { id: 'test-guid' });
+
+      await client.getImsAdminProfile('test.guid@AdobeOrg');
+      expect(capturedBody).to.deep.equal({
+        guid: 'test.guid',
+        client_id: 'clientIdExample',
+        auth_src: 'AdobeOrg',
+      });
+    });
+
     it('successfully fetches admin profile', async () => {
       const mockAdminProfile = {
         id: 'test-guid',
@@ -951,6 +974,11 @@ describe('ImsClient', () => {
     it('throws error when imsId is not provided', async () => {
       await expect(client.getImsAdminOrganizations())
         .to.be.rejectedWith('imsId param is required.');
+    });
+
+    it('rejects imsId containing form parameter injection characters', async () => {
+      await expect(client.getImsAdminOrganizations('fakeGuid&extra=1@AdobeOrg'))
+        .to.be.rejectedWith('Invalid IMS ID format: expected GUID@AuthSource');
     });
 
     it('successfully fetches admin organizations', async () => {

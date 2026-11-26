@@ -491,7 +491,11 @@ export default class ImsClient extends ImsBaseClient {
     const { guid, authSource } = extractGuidAndAuthSource(imsId);
     const serviceToken = await this.getServiceAccessToken();
 
-    const formBody = `guid=${guid}&client_id=${this.config.clientId}&auth_src=${authSource}`;
+    const formBody = new URLSearchParams({
+      guid,
+      client_id: this.config.clientId,
+      auth_src: authSource,
+    }).toString();
 
     const response = await fetch(
       `https://${this.config.imsHost}${IMS_ADMIN_PROFILE_ENDPOINT}`,
@@ -566,7 +570,10 @@ export default class ImsClient extends ImsBaseClient {
     const { guid, authSource } = extractGuidAndAuthSource(imsId);
     const serviceToken = await this.getServiceAccessToken();
 
-    const formBody = `guid=${guid}&auth_src=${authSource}`;
+    const formBody = new URLSearchParams({
+      guid,
+      auth_src: authSource,
+    }).toString();
 
     const response = await fetch(
       `https://${this.config.imsHost}${IMS_ADMIN_ORGANIZATIONS_ENDPOINT}`,

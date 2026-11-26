@@ -11,9 +11,39 @@
  */
 
 import { expect } from 'chai';
-import { encrypt, decrypt } from '../src/utils.js';
+import { encrypt, decrypt, extractGuidAndAuthSource } from '../src/utils.js';
 
 describe('Utils Tests', () => {
+  describe('extractGuidAndAuthSource', () => {
+    it('extracts guid and authSource for valid IMS IDs', () => {
+      expect(extractGuidAndAuthSource('test-guid@c62f24cc5b5b7e0e0a494004')).to.deep.equal({
+        guid: 'test-guid',
+        authSource: 'c62f24cc5b5b7e0e0a494004',
+      });
+      expect(extractGuidAndAuthSource('6E14161F62BEB2990A49401A@AdobeOrg')).to.deep.equal({
+        guid: '6E14161F62BEB2990A49401A',
+        authSource: 'AdobeOrg',
+      });
+    });
+
+    it('rejects malformed or injection-containing IMS IDs', () => {
+      const invalidIds = [
+        null,
+        '',
+        'no-at-sign',
+        '@AdobeOrg',
+        'guid@',
+        'guid@org@extra',
+        'fakeGuid&client_id=malicious_client@AdobeOrg',
+        'guid@AdobeOrg&extra=1',
+      ];
+      invalidIds.forEach((id) => {
+        expect(() => extractGuidAndAuthSource(id))
+          .to.throw('Invalid IMS ID format: expected GUID@AuthSource');
+      });
+    });
+  });
+
   describe('encrypt/decrypt', () => {
     it('encrypt/decrypt of a string with default values', async () => {
       const text = 'Hello, World!';
